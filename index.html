@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sur les pas de Jean Furter · 1904 – 1923</title>
+<meta name="description" content="Le parcours de Jean Furter en Suisse, d'Oberuzwil à Chexbres, d'après son carnet « Mon journal ». Pour les 70 ans de Myriam.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #2A211C; --ink2: #5A4A3C; --paper: #F6F1E7; --paper2: #EFE6D6; --line: #E2D7C3;
+    --red: #A3262A; --rose: #D9A595; --muted: #8A7B66;
+    --serif: "Crimson Pro", Cambria, Georgia, serif;
+    --sans: "Source Sans 3", Calibri, "Segoe UI", sans-serif;
+    --panel: 440px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+  body { display: grid; grid-template-columns: var(--panel) 1fr; height: 100vh; overflow: hidden; }
+
+  /* ---------- Story panel ---------- */
+  #story { height: 100vh; overflow-y: auto; scroll-behavior: smooth; border-right: 1px solid var(--line); position: relative; }
+  .hero { background: var(--ink); color: #fff; padding: 36px 32px 30px; }
+  .kicker { display: flex; align-items: center; gap: 12px; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--rose); font-weight: 700; }
+  .cross { width: 30px; height: 30px; background: var(--red); border-radius: 4px; position: relative; flex: none; }
+  .cross::before, .cross::after { content: ""; position: absolute; background: #fff; left: 50%; top: 50%; transform: translate(-50%,-50%); }
+  .cross::before { width: 6px; height: 19px; } .cross::after { width: 19px; height: 6px; }
+  .hero h1 { font-family: var(--serif); font-size: 40px; line-height: 1.05; margin: 18px 0 8px; font-weight: 700; }
+  .hero .sub { font-family: var(--serif); font-style: italic; font-size: 21px; color: var(--rose); margin: 0 0 18px; }
+  .hero p { color: #D8CCB8; font-size: 15.5px; line-height: 1.5; margin: 0 0 10px; }
+  .hero .books { display: flex; gap: 10px; margin-top: 18px; align-items: flex-end; }
+  .hero .books img { height: 92px; border-radius: 2px; box-shadow: 0 6px 16px rgba(0,0,0,.45); }
+  .hint { margin-top: 16px; font-size: 13.5px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+
+  .chapter { padding: 26px 32px 6px; font-family: var(--serif); font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .step { margin: 12px 20px 18px; padding: 20px 20px 18px; background: #fff; border: 1px solid var(--line); border-radius: 10px; cursor: pointer;
+          transition: box-shadow .25s, transform .25s, border-color .25s; position: relative; }
+  .step:hover { border-color: var(--rose); }
+  .step.active { box-shadow: 0 10px 28px rgba(90,74,60,.18); border-color: var(--red); }
+  .step .top { display: flex; gap: 14px; align-items: flex-start; }
+  .num { flex: none; width: 38px; height: 38px; border-radius: 7px; background: var(--paper2); color: var(--ink2); font-family: var(--serif); font-weight: 700; font-size: 18px;
+         display: grid; place-items: center; transition: background .25s, color .25s; }
+  .step.active .num { background: var(--red); color: #fff; }
+  .date { font-size: 13.5px; font-weight: 700; color: var(--red); letter-spacing: .02em; }
+  .place { font-size: 13.5px; color: var(--muted); }
+  .step h2 { font-family: var(--serif); font-size: 23px; line-height: 1.15; margin: 3px 0 0; font-weight: 700; }
+  .quote { font-family: var(--serif); font-style: italic; font-size: 18px; line-height: 1.45; color: var(--ink); margin: 14px 0 0; padding-left: 26px; position: relative; }
+  .quote::before { content: "“"; position: absolute; left: -2px; top: -10px; font-size: 44px; color: var(--red); font-style: normal; font-weight: 700; }
+  .quote b { font-weight: 600; }
+  .facts { margin: 12px 0 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.45; color: var(--ink2); }
+  .facts li { padding: 6px 0; border-top: 1px dashed var(--line); display: grid; grid-template-columns: 82px 1fr; gap: 10px; }
+  .facts li:first-child { border-top: 0; }
+  .facts .d { font-weight: 700; color: var(--ink); font-size: 14px; }
+  .facts .em { color: var(--red); font-weight: 600; }
+  .scan { margin-top: 14px; display: block; width: 100%; border: 6px solid #fff; box-shadow: 0 2px 10px rgba(90,74,60,.25); border-radius: 2px; cursor: zoom-in; }
+  .photo { margin-top: 14px; width: 100%; border-radius: 4px; display: block; }
+  .meta { margin-top: 10px; display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); }
+  .leg { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--ink2); }
+  .leg svg { flex: none; }
+  .end { padding: 26px 32px 60px; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+  .end a { color: var(--red); }
+
+  /* ---------- Map ---------- */
+  #mapwrap { position: relative; height: 100vh; }
+  #map { position: absolute; inset: 0; background: #E9E1D1; }
+  .leaflet-container { font-family: var(--sans); }
+  .yearbadge { position: absolute; z-index: 500; left: 16px; top: 16px; background: rgba(42,33,28,.92); color: #fff; border-radius: 10px; padding: 10px 16px 11px; pointer-events: none;
+               box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  .yearbadge .y { font-family: var(--serif); font-size: 34px; font-weight: 700; line-height: 1; }
+  .yearbadge .l { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--rose); margin-top: 4px; }
+  .toolbar { position: absolute; z-index: 500; right: 16px; top: 16px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .seg { display: flex; background: #fff; border-radius: 8px; box-shadow: 0 3px 12px rgba(0,0,0,.18); overflow: hidden; }
+  .seg button { border: 0; background: #fff; color: var(--ink2); font: 600 14px var(--sans); padding: 9px 13px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .nav { position: absolute; z-index: 500; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; background: #fff;
+         border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.22); padding: 6px; }
+  .nav button { border: 0; background: transparent; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 20px; color: var(--ink); display: grid; place-items: center; }
+  .nav button:hover { background: var(--paper2); }
+  .nav button:disabled { opacity: .3; cursor: default; background: transparent; }
+  .nav .label { min-width: 210px; text-align: center; font: 600 14.5px var(--sans); padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
+  .nav .label small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+
+  .pin { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2.5px solid var(--muted); color: var(--ink2); display: grid; place-items: center;
+         font: 700 13px var(--sans); box-shadow: 0 2px 6px rgba(0,0,0,.3); transition: all .25s; }
+  .pin.visited { border-color: var(--red); background: #F3DAD3; }
+  .pin.current { background: var(--red); border-color: #fff; color: #fff; transform: scale(1.25); box-shadow: 0 0 0 7px rgba(163,38,42,.25), 0 3px 10px rgba(0,0,0,.35); }
+  .pin.future { opacity: .55; }
+  .leaflet-tooltip.lbl { background: rgba(255,255,255,.94); border: 0; box-shadow: 0 2px 8px rgba(0,0,0,.2); font: 700 13.5px var(--sans); color: var(--ink); padding: 3px 8px; }
+  .leaflet-tooltip.lbl::before { display: none; }
+
+  /* Lightbox */
+  #lb { position: fixed; inset: 0; background: rgba(20,15,12,.9); z-index: 2000; display: none; place-items: center; padding: 30px; cursor: zoom-out; }
+  #lb.open { display: grid; }
+  #lb img { max-width: min(1100px, 96vw); max-height: 88vh; border: 8px solid #fff; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+  #lb p { color: #D8CCB8; text-align: center; font-size: 14px; margin: 12px 0 0; }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 860px) {
+    body { grid-template-columns: 1fr; grid-template-rows: 46vh 54vh; }
+    #mapwrap { order: 1; height: 46vh; }
+    #story { order: 2; height: 54vh; border-right: 0; border-top: 1px solid var(--line); }
+    .hero { padding: 24px 20px; } .hero h1 { font-size: 31px; } .hero .books { display: none; }
+    .step { margin: 10px 12px 14px; padding: 16px; }
+    .yearbadge { left: 10px; top: 10px; padding: 7px 12px; } .yearbadge .y { font-size: 24px; }
+    .toolbar { right: 10px; top: 10px; } .seg button { padding: 7px 10px; font-size: 13px; }
+    .nav { bottom: 12px; } .nav .label { min-width: 0; max-width: 52vw; font-size: 13px; }
+  }
+  .short { display: none; }
+  @media (max-width: 600px) {
+    .long { display: none; } .short { display: inline; }
+    .toolbar { left: auto; } .yearbadge .l { display: none; }
+    .leaflet-control-zoom { display: none; }
+    .leaflet-tooltip.lbl { font-size: 12px; padding: 2px 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { #story { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<aside id="story" aria-label="Récit">
+  <header class="hero">
+    <div class="kicker"><span class="cross" aria-hidden="true"></span>Pour les 70 ans de Myriam</div>
+    <h1>Sur les pas de Jean Furter</h1>
+    <p class="sub">et ses origines suisses allemandes · 1904 – 1923</p>
+    <p>De sa naissance à Oberuzwil, dans le canton de Saint-Gall, jusqu'à l'école biblique de Chexbres, au bord du Léman : dix-neuf années racontées dans son carnet manuscrit, « Mon journal ».</p>
+    <div class="books">
+      <img src="img/cover.jpg" alt="Couverture marbrée du carnet">
+      <img src="img/spine.jpg" alt="Dos du carnet portant l'inscription « Mon journal »">
+    </div>
+    <div class="hint">↓ Faites défiler le récit, ou utilisez les flèches ← → du clavier.</div>
+  </header>
+  <div id="steps"></div>
+  <div class="end">
+    Fonds de carte : <a href="https://www.swisstopo.admin.ch/fr/voyage-dans-le-temps-cartes" target="_blank" rel="noopener">swisstopo, « Voyage dans le temps »</a> (cartes de l'année de chaque étape) et carte nationale actuelle.
+    Textes : extraits du carnet de Jean Furter. Lieux placés au centre des localités.
+  </div>
+</aside>
+
+<main id="mapwrap">
+  <div id="map" role="region" aria-label="Carte du parcours"></div>
+  <div class="yearbadge" aria-live="polite"><div class="y" id="yearY">1904</div><div class="l" id="yearL">Carte de l'époque</div></div>
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="Fond de carte">
+      <button id="bgOld" aria-pressed="true"><span class="long">Carte d'époque</span><span class="short">Ancienne</span></button>
+      <button id="bgNow" aria-pressed="false"><span class="long">Carte actuelle</span><span class="short">Actuelle</span></button>
+    </div>
+    <div class="seg"><button id="overview" title="Voir tout le parcours" aria-label="Tout le parcours"><span class="long">Tout le parcours</span><span class="short">⤢</span></button></div>
+  </div>
+  <div class="nav">
+    <button id="prev" aria-label="Étape précédente">←</button>
+    <div class="label" id="navLabel">—</div>
+    <button id="next" aria-label="Étape suivante">→</button>
+  </div>
+</main>
+
+<div id="lb" role="dialog" aria-label="Page du carnet agrandie"><div><img id="lbImg" alt=""><p id="lbCap"></p></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* =========================================================
+   DONNÉES — à modifier librement
+   ========================================================= */
+const PLACES = {
+  oberuzwil: { name: "Oberuzwil",        canton: "Saint-Gall", ll: [47.4313, 9.0794] },
+  rorschach: { name: "Rorschach",        canton: "Saint-Gall", ll: [47.4785, 9.4908] },
+  yverdon:   { name: "Yverdon",          canton: "Vaud",       ll: [46.7785, 6.6410] },
+  orbe:      { name: "Marais de l'Orbe", canton: "Vaud",       ll: [46.7440, 6.5850] },
+  neuchatel: { name: "Neuchâtel",        canton: "Neuchâtel",  ll: [46.9925, 6.9310] },
+  gerzensee: { name: "Gerzensee",        canton: "Berne",      ll: [46.8390, 7.5450] },
+  pomy:      { name: "Pomy",             canton: "Vaud",       ll: [46.7600, 6.6680] },
+  chexbres:  { name: "Chexbres",         canton: "Vaud",       ll: [46.4820, 6.7790] },
+};
+
+// year = année de la carte d'époque affichée ; zoom = niveau de zoom de l'étape
+const STEPS = [
+  { chapter: "Saint-Gall · la naissance" },
+  { place: "oberuzwil", year: 1904, zoom: 13, date: "15 août 1904", title: "Jean Furter est né",
+    quote: "Mon père était fondeur et cordonnier… il avait très bon cœur… Puis départ pour Rorschach (35 km), au bord du lac de Constance… Mon père tomba malade, et meurt en mars 1907, et laisse ma mère et ses 5 enfants…",
+    photo: "img/oberuzwil.jpg", photoAlt: "Le village d'Oberuzwil", scan: "img/ms7.jpg", page: "p. 1" },
+  { place: "rorschach", year: 1907, zoom: 13, date: "Mars 1907", title: "Le sort tomba sur moi !", leg: "35 km depuis Oberuzwil",
+    quote: "Le sixième naquit une semaine après l'enterrement de mon père… ma sœur aînée avait 7 ans… Mon oncle Ernest, frère de mon père, habitant à Yverdon, proposa à ma mère de prendre en charge un des enfants… <b>le sort tomba sur moi !</b>",
+    scan: "img/ms10.jpg" },
+
+  { chapter: "Vaud · l'enfance à Yverdon" },
+  { place: "yverdon", year: 1907, zoom: 13, date: "1907 · à 3 ans", title: "Je fus donc adopté à 3 ans… !", leg: "275 km depuis Saint-Gall",
+    quote: "Ma mère, veuve, se remaria avec un Bavarois… Mes parents adoptifs me soignèrent avec amour et bonté… Puis l'école, une vraie fête pour moi : l'école primaire avec Mlle Berthiez pendant 2 ans !",
+    scan: "img/ms12.jpg" },
+  { place: "yverdon", year: 1910, zoom: 15, date: "École primaire", title: "Les bons et moins bons souvenirs",
+    quote: "Une fois malade, Mlle Berthiez vint me visiter et m'apporter un petit rouleau de chocolat… cela m'avait beaucoup touché. […] Au moment de la prière, j'ai froissé du papier… et j'ai reçu 4 taloches sur les mains !",
+    scan: "img/ms14.jpg" },
+  { place: "orbe", year: 1915, zoom: 13, date: "1912 – 1916", title: "Les betteraves des marais de l'Orbe",
+    quote: "J'avais de bons succès, j'en aurais pu avoir de meilleurs encore, mais la facilité d'apprendre fut un piège pour moi ! […] À 11 ans, je gagnais le premier argent en éclaircissant les betteraves à sucre dans les marais de l'Orbe !",
+    scan: "img/ms15.jpg" },
+  { place: "yverdon", year: 1916, zoom: 15, date: "Printemps 1916", title: "Le collège !",
+    quote: "Le 1er mai, j'eus à subir un examen éliminatoire. Je réussis avec une moyenne de 9 et fus accepté comme élève pour la section scientifique. […] Ma mère adoptive me fit une belle blouse-tablier, dont j'étais fier !",
+    scan: "img/ms16.jpg" },
+  { place: "yverdon", year: 1918, zoom: 14, date: "1916 – 1921", title: "Cinq ans au collège d'Yverdon",
+    quote: "J'étais très appliqué la première et la dernière année. Entre deux, je fus plus paresseux et occupé par le travail entre les heures d'école. […] J'allais travailler sur les chantiers de tourbe, un peu loin de chez nous… et je devins un petit voleur !",
+    scan: "img/ms17.jpg" },
+  { place: "yverdon", year: 1919, zoom: 14, date: "Années de collège", title: "… petit voleur !",
+    quote: "Je commençais par prendre 5 centimes et finis par prendre une fois 20 francs dans l'armoire de mon père adoptif. […] Longtemps, je vendis du chocolat aux militaires… Je gagnais joliment en un jour !",
+    scan: "img/ms18.jpg" },
+  { place: "yverdon", year: 1921, zoom: 14, date: "Printemps 1921", title: "Confirmation et fin du collège",
+    facts: [["20/03/1921", "Confirmation. « À l'appel de mon nom, je prononce en tremblant : oui, avec l'aide de Dieu »"],
+            ["02/04/1921", "Examen de sortie : bonnes aptitudes en maths et en langues"]], page: "p. 6" },
+
+  { chapter: "Neuchâtel et Berne · premiers emplois" },
+  { place: "neuchatel", year: 1921, zoom: 13, date: "9 mai 1921 · 16 ans", title: "Garçon de peine chez M. de Meuron", leg: "38 km depuis Yverdon",
+    facts: [["09/05/1921", "Quitte la maison de ses parents adoptifs"],
+            ["", "Chez M. de Meuron, jusqu'à fin novembre — un maître avec 4 domestiques"]] },
+  { place: "gerzensee", year: 1921, zoom: 13, date: "Fin 1921", title: "À Gerzensee", leg: "70 km depuis Neuchâtel",
+    facts: [["30/11/1921", "Chez M. de Meuron, avec son fils et sa fille. Bons maîtres et 4 domestiques"],
+            ["08/12/1921", "Excellent certificat et une bonne main… mais vol de 15 fr dans une enveloppe"]], page: "p. 9" },
+  { place: "yverdon", year: 1921, zoom: 13, date: "Décembre 1921", title: "Retour à Yverdon",
+    facts: [["09/12/1921", "Retour chez le père adoptif ; sa mère adoptive est décédée en juillet"],
+            ["Noël", "Chez sa mère, à Rorschach"]], page: "p. 10 – 11" },
+  { place: "gerzensee", year: 1922, zoom: 13, date: "1922", title: "Saisons à Gerzensee",
+    facts: [["Avril", "À Yverdon, son père adoptif se remarie ; il est tourneur aux ateliers CFF"],
+            ["11/05/1922", "Revient chez M. de Meuron comme saisonnier : « heureux de travailler et d'être utile aux autres »"],
+            ["26/06/1922", "<span class='em'>Demande de pardon à M. de Meuron – conversion</span>"],
+            ["12/07/1922", "Mort de son frère Ernest, 19 ans, noyé dans le lac à Rorschach. « Lui et moi, nous nous ressemblions… »"],
+            ["13/12/1922", "Fin de la saison"]], page: "p. 11 – 21" },
+
+  { chapter: "1923 · vers l'école biblique" },
+  { place: "yverdon", year: 1923, zoom: 13, date: "Printemps 1923", title: "Le temps des séparations",
+    facts: [["Avril", "Le père adoptif renvoie ses enfants chez sa sœur ; séparation dans le couple remarié"],
+            ["", "Retour chez le père adoptif malade : jardin, lessive, tricot et leçons d'harmonium avec une missionnaire"]], page: "p. 22 – 23" },
+  { place: "pomy", year: 1923, zoom: 14, date: "18 avril 1923", title: "École biblique de Pomy",
+    facts: [["18/04/1923", "<span class='em'>École biblique (4 mois)</span>, élève externe. Son père adoptif n'approuve pas, ni sa tante. Seule sa « petite maman » valide !"]], page: "p. 24 – 25" },
+  { place: "neuchatel", year: 1923, zoom: 13, date: "3 juin 1923", title: "Baptisé dans le lac",
+    facts: [["03/06/1923", "Baptisé dans le lac de Neuchâtel par M. Berney. « Le père adoptif me railla »"]], page: "p. 37 – 39" },
+  { place: "rorschach", year: 1923, zoom: 13, date: "Été 1923", title: "Ses 19 ans à Rorschach",
+    facts: [["Fin juillet", "Vacances chez sa mère ; il fête ses 19 ans"],
+            ["31/08/1923", "Départ pour Chexbres"]], page: "p. 43" },
+  { place: "chexbres", year: 1923, zoom: 14, date: "15 septembre 1923 · 19 ans", title: "Élève à l'école biblique", leg: "50 km depuis Yverdon",
+    quote: "Il faisait bon étudier la Bible, qui contient des trésors inépuisables.", page: "p. 44 – 45" },
+  { place: "yverdon", year: 1923, zoom: 13, date: "31 décembre 1923", title: "La veille de l'an neuf",
+    facts: [["17/11/1923", "« J'aime les enfants et mon bonheur serait de m'occuper d'eux »"]],
+    quote: "Que nous réserve la nouvelle année ? Dieu seul le sait et cela suffit !", page: "p. 46 – 49" },
+];
+
+/* =========================================================
+   CARTE
+   ========================================================= */
+const steps = STEPS.filter(s => s.place);
+const ATTR = '© <a href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener">swisstopo</a>';
+const swiss = (layer, time, ext, opts = {}) => L.tileLayer(
+  `https://wmts.geo.admin.ch/1.0.0/${layer}/default/${time}/3857/{z}/{x}/{y}.${ext}`,
+  Object.assign({ attribution: ATTR, maxZoom: 18, minZoom: 7, bounds: [[45.6, 5.7], [47.95, 10.7]] }, opts));
+
+const map = L.map("map", { zoomControl: false, minZoom: 7, maxZoom: 18, maxBounds: [[44.8, 4.2], [48.6, 12.2]] });
+L.control.zoom({ position: "bottomright" }).addTo(map);
+L.control.scale({ imperial: false, position: "bottomleft" }).addTo(map);
+
+const greyBase = swiss("ch.swisstopo.pixelkarte-grau", "current", "jpeg");
+const nowLayer = swiss("ch.swisstopo.pixelkarte-farbe", "current", "jpeg");
+let oldLayer = null, mode = "old", shownYear = null;
+
+function setOldYear(y) {
+  if (shownYear === y && oldLayer) return;
+  shownYear = y;
+  const next = swiss("ch.swisstopo.zeitreihen", `${y}1231`, "png", { opacity: 0 });
+  if (mode === "old") {
+    next.addTo(map);
+    next.once("load", () => { next.setOpacity(1); if (oldLayer && oldLayer !== next) map.removeLayer(oldLayer); oldLayer = next; });
+    setTimeout(() => { if (next.options.opacity === 0) { next.setOpacity(1); if (oldLayer && oldLayer !== next) map.removeLayer(oldLayer); oldLayer = next; } }, 2500);
+  } else { if (oldLayer) map.removeLayer(oldLayer); oldLayer = next; }
+}
+function setMode(m) {
+  mode = m;
+  document.getElementById("bgOld").setAttribute("aria-pressed", m === "old");
+  document.getElementById("bgNow").setAttribute("aria-pressed", m === "now");
+  if (m === "now") { if (oldLayer) map.removeLayer(oldLayer); if (map.hasLayer(greyBase)) map.removeLayer(greyBase); nowLayer.addTo(map); }
+  else { map.removeLayer(nowLayer); greyBase.addTo(map); if (oldLayer) { oldLayer.setOpacity(1); oldLayer.addTo(map); } }
+  updateBadge();
+}
+greyBase.addTo(map);
+
+// Route : arcs between consecutive distinct places
+function arc(a, b, k = 0.18) {
+  const [la1, lo1] = a, [la2, lo2] = b, pts = [];
+  const mx = (la1 + la2) / 2, my = (lo1 + lo2) / 2, dx = la2 - la1, dy = lo2 - lo1;
+  const cx = mx - dy * k * 0.7, cy = my + dx * k;
+  for (let t = 0; t <= 1.0001; t += 0.05) {
+    pts.push([(1 - t) ** 2 * la1 + 2 * (1 - t) * t * cx + t * t * la2, (1 - t) ** 2 * lo1 + 2 * (1 - t) * t * cy + t * t * lo2]);
+  }
+  return pts;
+}
+const legs = {};   // one arc per pair of places, shown once travelled
+for (let i = 1; i < steps.length; i++) {
+  const a = steps[i - 1].place, b = steps[i].place;
+  if (a === b) continue;
+  const key = [a, b].sort().join("|");
+  if (!legs[key]) legs[key] = { first: i, line: L.polyline(arc(PLACES[a].ll, PLACES[b].ll), { color: "#A3262A", weight: 3, opacity: 0, interactive: false }).addTo(map) };
+}
+
+// Markers : one per place, numbered by first appearance
+const order = [...new Set(steps.map(s => s.place))];
+const markers = {};
+order.forEach((key, i) => {
+  const icon = L.divIcon({ className: "", html: `<div class="pin future" id="pin-${key}"></div>`, iconSize: [22, 22], iconAnchor: [11, 11] });
+  markers[key] = L.marker(PLACES[key].ll, { icon, keyboard: true, title: PLACES[key].name, riseOnHover: true }).addTo(map)
+    .bindTooltip(PLACES[key].name, { permanent: true, direction: "right", offset: [14, 0], className: "lbl" })
+    .on("click", () => { const idx = steps.findIndex(s => s.place === key); go(idx, true); });
+});
+
+/* =========================================================
+   RÉCIT
+   ========================================================= */
+const box = document.getElementById("steps");
+let n = 0;
+STEPS.forEach(s => {
+  if (s.chapter) { const h = document.createElement("div"); h.className = "chapter"; h.textContent = s.chapter; box.appendChild(h); return; }
+  const i = n++;
+  const p = PLACES[s.place];
+  const el = document.createElement("article");
+  el.className = "step"; el.dataset.i = i; el.tabIndex = 0;
+  let html = `<div class="top"><div class="num">${String(i + 1).padStart(2, "0")}</div><div>
+      <div class="date">${s.date}</div><h2>${s.title}</h2><div class="place">${p.name} · canton de ${p.canton}</div></div></div>`;
+  if (s.facts) html += `<ul class="facts">${s.facts.map(([d, t]) => `<li><span class="d">${d}</span><span>${t}</span></li>`).join("")}</ul>`;
+  if (s.quote) html += `<p class="quote">${s.quote}</p>`;
+  if (s.photo) html += `<img class="photo" src="${s.photo}" alt="${s.photoAlt || ""}" loading="lazy">`;
+  if (s.scan) html += `<img class="scan" src="${s.scan}" alt="Page du carnet manuscrit" loading="lazy" data-cap="${s.title} — page du carnet">`;
+  const leg = s.leg ? `<span class="leg"><svg width="22" height="8" aria-hidden="true"><line x1="1" y1="4" x2="21" y2="4" stroke="#8A7B66" stroke-width="2.5" stroke-dasharray="4 3"/></svg>${s.leg}</span>` : "<span></span>";
+  html += `<div class="meta">${leg}<span>${s.page || ""}</span></div>`;
+  el.innerHTML = html;
+  el.addEventListener("click", e => { if (!e.target.classList.contains("scan")) go(i, false); });
+  el.addEventListener("keydown", e => { if (e.key === "Enter") go(i, false); });
+  box.appendChild(el);
+});
+const cards = [...document.querySelectorAll(".step")];
+
+let cur = -1, programmatic = false;
+function updateBadge() {
+  const s = steps[Math.max(cur, 0)];
+  document.getElementById("yearY").textContent = mode === "old" ? (s ? s.year : 1904) : "Aujourd'hui";
+  document.getElementById("yearL").textContent = mode === "old" ? "Carte de l'époque" : "Carte actuelle";
+}
+function go(i, scroll) {
+  i = Math.max(0, Math.min(steps.length - 1, i));
+  if (i === cur) { if (scroll) cards[i].scrollIntoView({ block: "center" }); return; }
+  cur = i;
+  const s = steps[i];
+  cards.forEach((c, k) => c.classList.toggle("active", k === i));
+  // markers state
+  const visited = new Set(steps.slice(0, i + 1).map(x => x.place));
+  order.forEach(k => {
+    const el = document.getElementById("pin-" + k); if (!el) return;
+    el.classList.toggle("current", k === s.place);
+    el.classList.toggle("visited", visited.has(k) && k !== s.place);
+    el.classList.toggle("future", !visited.has(k));
+  });
+  const prev = i > 0 ? steps[i - 1].place : null;
+  const curKey = prev && prev !== s.place ? [prev, s.place].sort().join("|") : null;
+  Object.entries(legs).forEach(([k, l]) => {
+    if (l.first > i) l.line.setStyle({ opacity: 0 });
+    else if (k === curKey) { l.line.setStyle({ opacity: .95, weight: 4, dashArray: null, color: "#A3262A" }); l.line.bringToFront(); }
+    else l.line.setStyle({ opacity: .55, weight: 2.5, dashArray: "6 7", color: "#7A6A55" });
+  });
+  setOldYear(s.year);
+  updateBadge();
+  map.flyTo(PLACES[s.place].ll, s.zoom, { duration: 1.6 });
+  document.getElementById("navLabel").innerHTML = `${i + 1} / ${steps.length} · ${PLACES[s.place].name}<small>${s.date}</small>`;
+  document.getElementById("prev").disabled = i === 0;
+  document.getElementById("next").disabled = i === steps.length - 1;
+  if (scroll) { programmatic = true; cards[i].scrollIntoView({ block: "center" }); setTimeout(() => programmatic = false, 900); }
+}
+
+// Scrollytelling
+const story = document.getElementById("story");
+const io = new IntersectionObserver(entries => {
+  if (programmatic) return;
+  const vis = entries.filter(e => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+  if (vis.length) go(+vis[0].target.dataset.i, false);
+}, { root: story, rootMargin: "-35% 0px -45% 0px", threshold: [0, .25, .5, 1] });
+cards.forEach(c => io.observe(c));
+
+document.getElementById("prev").onclick = () => go(cur - 1, true);
+document.getElementById("next").onclick = () => go(cur + 1, true);
+document.getElementById("bgOld").onclick = () => setMode("old");
+document.getElementById("bgNow").onclick = () => setMode("now");
+document.getElementById("overview").onclick = () => map.flyToBounds(L.latLngBounds(order.map(k => PLACES[k].ll)).pad(0.15), { duration: 1.4 });
+document.addEventListener("keydown", e => {
+  if (document.getElementById("lb").classList.contains("open")) { if (e.key === "Escape") closeLb(); return; }
+  if (e.key === "ArrowRight" || e.key === "ArrowDown" && e.target === document.body) { e.preventDefault(); go(cur + 1, true); }
+  if (e.key === "ArrowLeft" || e.key === "ArrowUp" && e.target === document.body) { e.preventDefault(); go(cur - 1, true); }
+});
+
+// Lightbox
+const lb = document.getElementById("lb");
+function closeLb() { lb.classList.remove("open"); }
+box.addEventListener("click", e => {
+  if (!e.target.classList.contains("scan")) return;
+  document.getElementById("lbImg").src = e.target.src;
+  document.getElementById("lbImg").alt = e.target.alt;
+  document.getElementById("lbCap").textContent = e.target.dataset.cap;
+  lb.classList.add("open");
+});
+lb.addEventListener("click", closeLb);
+
+// Start: whole route, then first step
+map.fitBounds(L.latLngBounds(order.map(k => PLACES[k].ll)).pad(0.15));
+setOldYear(1904); oldLayer && oldLayer.setOpacity(1);
+cur = -1;
+updateBadge();
+document.getElementById("navLabel").innerHTML = `${steps.length} étapes<small>Oberuzwil → Chexbres</small>`;
+document.getElementById("prev").disabled = true;
+</script>
+</body>
+</html>
